@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, jsonify, request
 
 from app.services.rag_service import retrieve_context
 from app.services.llm_service import generate_answer
@@ -8,7 +8,10 @@ chat_bp = Blueprint("chat", __name__)
 
 
 def _get_store() -> ConversationStore:
-    return chat_bp.store  # type: ignore[attr-defined]
+    store = getattr(chat_bp, "store", None)
+    if store is None:
+        raise RuntimeError("Conversation store is not configured. Check PINECONE_API_KEY on Vercel.")
+    return store
 
 
 @chat_bp.route("/chat", methods=["POST"])
@@ -26,20 +29,26 @@ def chat():
         if not context_chunks:
             answer = "No relevant information found in indexed documents. Upload a PDF first or ask a more specific question."
             conversation = _get_store().create_or_append_exchange(conversation_id, question, answer)
-            return jsonify({
-                "answer": answer,
-                "conversationId": conversation["id"],
-            }), 200
+            return jsonify(
+                {
+                    "answer": answer,
+                    "conversationId": conversation["id"],
+                }
+            ), 200
 
         context = "\n\n".join(context_chunks)
 
         answer = generate_answer(context, question)
         conversation = _get_store().create_or_append_exchange(conversation_id, question, answer)
 
-        return jsonify({
-            "answer": answer,
-            "conversationId": conversation["id"],
-        })
+        return jsonify(
+            {
+                "answer": answer,
+                "conversationId": conversation["id"],
+            }
+        )
 
+    except RuntimeError as exc:
+        return jsonify({"error": str(exc)}), 503
     except Exception as e:
         return jsonify({"error": str(e)}), 500
