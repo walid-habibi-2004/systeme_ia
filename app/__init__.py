@@ -9,10 +9,34 @@ from app.routes.chat import chat_bp
 from app.routes.conversations import conversations_bp
 from app.services.conversation_store import ConversationStore
 
+
 def create_app():
     app = Flask(__name__)
-
     CORS(app)
+
+    @app.get("/")
+    def root():
+        return jsonify(
+            {
+                "name": "BTP Assistant API",
+                "status": "ok",
+                "endpoints": {
+                    "health": "GET /health",
+                    "chat": "POST /chat",
+                    "upload": "POST /upload",
+                    "conversations": "GET /conversations",
+                },
+            }
+        )
+
+    @app.get("/health")
+    def health():
+        return jsonify({"status": "ok"})
+
+    @app.get("/favicon.ico")
+    @app.get("/favicon.png")
+    def favicon():
+        return "", 204
 
     store = ConversationStore()
     chat_bp.store = store  # type: ignore[attr-defined]
@@ -26,9 +50,5 @@ def create_app():
     app.register_blueprint(upload_bp)
     app.register_blueprint(chat_bp)
     app.register_blueprint(conversations_bp)
-
-    @app.get("/health")
-    def health():
-        return jsonify({"status": "ok"})
 
     return app

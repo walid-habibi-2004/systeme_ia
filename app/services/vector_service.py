@@ -1,17 +1,24 @@
 import os
 
-from pinecone import Pinecone, ServerlessSpec
 from dotenv import load_dotenv
+from pinecone import Pinecone, ServerlessSpec
 
 load_dotenv()
 
 EMBEDDING_DIMENSION = 384
 
-pc = Pinecone(api_key=os.getenv("PINECONE_API_KEY"))
-
-index_name = os.getenv("PINECONE_INDEX_NAME")
-
+_pc = None
 _index = None
+
+
+def _get_pc() -> Pinecone:
+    global _pc
+    if _pc is None:
+        api_key = os.getenv("PINECONE_API_KEY")
+        if not api_key:
+            raise RuntimeError("PINECONE_API_KEY is not set")
+        _pc = Pinecone(api_key=api_key)
+    return _pc
 
 
 def get_pinecone_index():
@@ -19,6 +26,11 @@ def get_pinecone_index():
     if _index is not None:
         return _index
 
+    index_name = os.getenv("PINECONE_INDEX_NAME")
+    if not index_name:
+        raise RuntimeError("PINECONE_INDEX_NAME is not set")
+
+    pc = _get_pc()
     existing_indexes = [index["name"] for index in pc.list_indexes()]
 
     if index_name not in existing_indexes:
@@ -34,10 +46,6 @@ def get_pinecone_index():
 
     _index = pc.Index(index_name)
     return _index
-
-
-# Backward-compatible module-level index reference
-index = get_pinecone_index()
 
 
 def store_vectors(chunks, embeddings, source):
