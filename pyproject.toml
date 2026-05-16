@@ -5,7 +5,6 @@ description = "BTP RAG Flask API"
 requires-python = ">=3.10"
 
 # Dependencies live in requirements.txt (installed via vercel.json installCommand).
-# Do not duplicate here — Vercel's uv + pyproject deps can skip pip install.
 
 [tool.vercel]
-entrypoint = "index:app"
+entrypoint = "api.index:app"

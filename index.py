@@ -1,4 +1,4 @@
-"""Vercel entrypoint — Flask looks for `app` in index.py by default."""
-from app import create_app
+"""Local / compatibility entrypoint — Vercel uses api/index.py."""
+from api.index import app
 
-app = create_app()
+__all__ = ["app"]
