@@ -1,0 +1,8 @@
+[project]
+name = "btp-back-end"
+version = "1.0.0"
+description = "BTP RAG Flask API"
+requires-python = ">=3.10"
+
+[tool.vercel]
+entrypoint = "run:app"
