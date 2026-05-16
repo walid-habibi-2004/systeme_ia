@@ -1,11 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "python -m pip install --upgrade pip && python -m pip install -r requirements.txt",
-  "framework": null,
-  "functions": {
-    "index.py": {
-      "maxDuration": 60,
-      "memory": 1024
-    }
-  }
+  "framework": null
 }
