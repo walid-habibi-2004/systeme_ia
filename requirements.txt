@@ -1,0 +1,9 @@
+flask
+flask-cors
+python-dotenv
+pdfplumber
+langchain-text-splitters
+pinecone
+requests
+huggingface_hub
+openai

@@ -1,0 +1,193 @@
+Create a modern, premium, and production-ready frontend UI/UX for an AI chatbot dashboard dedicated to a PDF-based assistant platform.
+
+Project context:
+- Users upload PDF files.
+- The AI answers questions using only uploaded document content.
+- The product should feel like a high-end AI SaaS app.
+
+Design direction:
+- Clean, minimal, futuristic, highly polished.
+- Rounded corners and soft shadows.
+- Glassmorphism cards/panels where appropriate.
+- Desktop-first responsive layout (must adapt gracefully to tablet/mobile).
+- Smooth micro-interactions and hover states.
+- Elegant transitions and loading animations.
+- Professional typography with strong visual hierarchy.
+
+Core layout:
+1) Left Sidebar
+- Brand/logo at top with project name.
+- Navigation menu items (Dashboard, Chat, Documents, Analytics, Settings).
+- Recent uploaded PDFs list (with filename, date, quick open).
+- Bottom profile/settings block.
+
+2) Main Chat Area
+- Header with chatbot title, current document context, and search bar.
+- Conversation view with distinct user and AI bubbles.
+- AI typing indicator animation.
+- Message composer with:
+  - multi-line input
+  - send button
+  - attach button (optional)
+- Suggested questions chips above or below input.
+
+3) PDF Upload Section
+- Drag-and-drop upload zone with clear call-to-action.
+- Upload progress bar and percentage.
+- File preview card (filename, size, pages, upload date).
+- Status badges: Processed / Indexing / Ready / Error.
+
+4) Right Information Panel
+- Active PDF details.
+- Extracted pages/chunks count.
+- AI processing/indexing status.
+- Quick action buttons (Re-index, Summarize, Download metadata, Remove file).
+
+Extra UI requirements:
+- Top-level search input for documents/messages.
+- Notification bell icon with unread badge.
+- Dark/light mode toggle.
+- Smooth section transitions (fade/slide).
+- Empty states, loading states, and error states for all major widgets.
+- Accessible contrast and keyboard-friendly interactions.
+
+Color palette (must be respected):
+- Primary Blue: #0B2A5B
+- Secondary Blue: #1E4E8C
+- Accent Green: #58A83E
+- Light Green: #7BCB5A
+- White: #FFFFFF
+- Light Gray: #E5E5E5
+- Dark Gray: #4A4A4A
+
+Visual inspiration:
+- Blend modern AI SaaS patterns from Notion AI, ChatGPT, Linear, and futuristic dashboards.
+- Final result must feel premium, intelligent, and visually stunning.
+
+Implementation expectations:
+- Build reusable UI components.
+- Keep code modular and scalable.
+- Use consistent spacing system and design tokens.
+- Provide polished interactions (hover, focus, pressed, disabled states).
+- Ensure responsive behavior and clean alignment throughout.
+
+Deliverables:
+- Full frontend page layout (dashboard + chat + upload flow).
+- Componentized structure.
+- Styled and interactive UI with realistic sample data.
+- Ready-to-extend codebase quality.
+
+Backend API integration (must include in frontend implementation):
+
+Base URL:
+- http://127.0.0.1:5000
+
+1) Upload PDF
+- Endpoint: POST /upload
+- Content-Type: multipart/form-data
+- Form field:
+  - file: <pdf file>
+
+Request example (conceptual):
+- form-data
+  - key: file (type=file)
+
+Success response (200):
+{
+  "message": "File uploaded successfully",
+  "chunks": 12
+}
+
+Possible error responses:
+- 400:
+  {
+    "error": "No file uploaded"
+  }
+- 400:
+  {
+    "error": "Empty PDF"
+  }
+- 400:
+  {
+    "error": "No usable chunks after cleaning"
+  }
+- 500:
+  {
+    "error": "<server error message>"
+  }
+
+Frontend behavior:
+- Show upload progress.
+- Show success toast with indexed chunks count.
+- Refresh recent PDFs list after successful upload.
+- Show user-friendly error banner on failure.
+
+2) Chat with AI
+- Endpoint: POST /chat
+- Content-Type: application/json
+
+Request body:
+{
+  "question": "What does article 8 talk about?"
+}
+
+Success response (200):
+{
+  "answer": "..."
+}
+
+Possible responses to handle:
+- 200 with fallback answer:
+  {
+    "answer": "No relevant information found in indexed documents. Upload a PDF first or ask a more specific question."
+  }
+- 400:
+  {
+    "error": "Question is required"
+  }
+- 500:
+  {
+    "error": "<server error message>"
+  }
+
+Frontend behavior:
+- Append user message immediately.
+- Show AI typing state while waiting.
+- Append AI answer on success.
+- If answer string starts with "LLM request failed" or "LLM error", show warning UI state + retry button.
+- Preserve chat history in memory during session.
+
+3) Optional health check (recommended in frontend bootstrap)
+- Endpoint: GET /health (if available in backend build)
+- Success response:
+{
+  "status": "ok",
+  "service": "btp-rag-backend"
+}
+- If 404, skip health polling and continue app startup.
+
+Frontend data models (suggested TypeScript interfaces):
+- UploadResponse:
+  {
+    message: string;
+    chunks: number;
+  }
+- ChatRequest:
+  {
+    question: string;
+  }
+- ChatResponse:
+  {
+    answer: string;
+  }
+- ApiError:
+  {
+    error: string;
+  }
+
+Networking requirements:
+- Centralized API client module.
+- Use async/await with robust try/catch.
+- Add request timeout handling.
+- Normalize backend errors into readable messages.
+- Include loading, success, and error states for each API call.
